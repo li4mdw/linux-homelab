@@ -1,6 +1,18 @@
-.vagrant/
-*.log
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment variables and secrets
 .env
-*.pem
 *.key
-secrets/
+*.pem
+
+# Logs
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
