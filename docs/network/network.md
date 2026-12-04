@@ -1,22 +1,33 @@
-# Network Configuration
+# Network Architecture
 
-## Virtual machines
+## Overview
 
-| Hostname  | Host-Only IP       | NAT IP         |
-| --------- | ------------------ | -------------- |
-| infra01   | `192.168.56.11/24` | `10.0.2.15/24` |
-| server01  | `192.168.56.12/24` | `10.0.2.15/24` |
-| storage01 | `192.168.56.13/24` | `10.0.2.15/24` |
+The homelab consists of three AlmaLinux 9 virtual machines connected through a private host-only network.
 
-## Network setup
+## Network Layout
 
-- Hypervisor: VirtualBox
-- VM management: Vagrant
-- Adapter 1: NAT (`eth0`)
-- Adapter 2: Host-Only (`eth1`)
-- Host-Only subnet: `192.168.56.0/24`
-- NAT subnet: `10.0.2.0/24`
-- NAT gateway: `10.0.2.2`
-- NAT addressing: DHCP
-- Host-Only addressing: Static IPv4
-- Default route: `eth0` via `10.0.2.2`
+| VM | Hostname | IP Address | Services |
+|---|---|---|---|
+| `infra01` | `infra01.homelab.test` | `192.168.56.11` | DNS, OpenLDAP, Private CA |
+| `server01` | `server01.homelab.test` | `192.168.56.12` | Nginx, Flask |
+| `storage01` | `storage01.homelab.test` | `192.168.56.13` | NFS |
+
+| Setting | Value |
+|---|---|
+| Network type | Host-only |
+| Subnet | `192.168.56.0/24` |
+| Domain | `homelab.test` |
+
+## Service Relationships
+
+- `infra01` provides DNS, centralised identity management and certificate services.
+- `server01` hosts the web application.
+- `storage01` provides shared storage to `server01`.
+
+## Related Documentation
+
+- [DNS](dns.md)
+- [Nginx](nginx.md)
+- [Certificate Authority](ca.md)
+- [LDAP Server](../ldap/server.md)
+- [NFS Server](../nfs/server.md)
