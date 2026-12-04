@@ -2,25 +2,27 @@
 
 A multi-server Linux environment built with AlmaLinux 9, Vagrant and VirtualBox to practise system administration and infrastructure management.
 
-The project focuses on networking, centralised identity management, shared storage, certificate management and application deployment.
+The project focuses on network segmentation, gateway routing, firewall policy, centralised identity, certificate management, shared storage and application deployment.
 
 ## Infrastructure
 
-| VM | IP Address | Role |
+| VM | Host-only IP | Role |
 |---|---|---|
-| `infra01` | `192.168.56.11` | DNS, OpenLDAP, Private CA |
-| `server01` | `192.168.56.12` | Nginx, Flask |
-| `storage01` | `192.168.56.13` | NFS |
+| `gateway01` | `192.168.56.10` | Gateway, firewall, NAT, Nginx and TLS termination |
+| `infra01` | `192.168.56.11` | DNS, OpenLDAP and private CA |
+| `server01` | `192.168.56.12` | Gunicorn and Flask application |
+| `storage01` | `192.168.56.13` | NFSv4 shared storage |
 
 ## Technologies
 
 - AlmaLinux 9
 - Vagrant and VirtualBox
+- Linux networking, firewalld and NetworkManager
+- Nginx and TLS
+- BIND DNS
 - OpenLDAP and SSSD
-- Internal DNS
-- OpenSSL
-- Nginx
-- Flask and systemd
+- OpenSSL private certificate authority
+- Flask, Gunicorn and systemd
 - NFSv4
 
 ## Project Structure
@@ -29,7 +31,7 @@ The project focuses on networking, centralised identity management, shared stora
 |---|---|
 | `Vagrantfile` | VM provisioning |
 | `app/flask/` | Flask application source |
-| `docs/network/` | Network, DNS, Nginx and CA documentation |
+| `docs/network/` | Network architecture, DNS, Nginx and CA documentation |
 | `docs/ldap/` | LDAP server and client configuration |
 | `docs/nfs/` | NFS server and client configuration |
 | `docs/application/` | Application deployment |
@@ -54,4 +56,4 @@ Check VM status:
 vagrant status
 ```
 
-See the `docs/` directory for service configuration and implementation details.
+See the `docs/` directory for service configuration and implementation details. Start with [Network Architecture](docs/network/architecture.md) for the network layout, traffic flows and security boundaries.
