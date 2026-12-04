@@ -1,28 +1,48 @@
-# NFS Client
+# NFS Client Configuration
 
-## Client Configuration
+## Overview
+
+`server01` mounts shared storage from `storage01` using NFSv4.
+
+The mounted directory provides persistent shared storage for the Flask application.
+
+## Configuration
 
 | Setting | Value |
 |---|---|
-| Host | `server01` |
-| Address | `192.168.56.12` |
+| Client | `server01` |
 | NFS server | `storage01` (`192.168.56.13`) |
-| Remote export | `192.168.56.13:/srv/nfs/dev-data` |
-| Local mount | `/mnt/dev-data` |
-| Filesystem | NFSv4 |
+| Export | `/srv/nfs/dev-data` |
+| Mount point | `/mnt/dev-data` |
+| Protocol | NFSv4 |
+| Port | TCP 2049 |
 
-## Mount Configuration
+## Persistent Mount
 
-Persistent mounting is configured through `/etc/fstab`.
+The following entry in `/etc/fstab` mounts the export automatically:
 
 ```text
 192.168.56.13:/srv/nfs/dev-data /mnt/dev-data nfs4 rw,hard,_netdev 0 0
 ```
 
+`_netdev` ensures the mount is treated as a network filesystem. `hard` retries NFS requests if the server becomes unavailable.
+
 ## Verification
+
+Check the mount:
 
 ```bash
 findmnt /mnt/dev-data
-df -hT /mnt/dev-data
 ```
 
+Check available storage:
+
+```bash
+df -h /mnt/dev-data
+```
+
+Test write access:
+
+```bash
+touch /mnt/dev-data/test-file
+```
