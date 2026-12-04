@@ -1,35 +1,46 @@
-# LDAP Client
+# LDAP Client Configuration
 
-## Client Configuration
+## Overview
+
+`server01` uses SSSD to integrate OpenLDAP with Linux user and group management.
+
+This allows LDAP users to authenticate and access the server without requiring separate local accounts.
+
+## Configuration
 
 | Setting | Value |
 |---|---|
-| Host | `server01` |
-| Address | `192.168.56.12` |
-| LDAP server | `192.168.56.11` |
-| Client service | SSSD |
-| Authentication | LDAP |
-| TLS | StartTLS |
+| Client | `server01` |
+| Client IP | `192.168.56.12` |
+| LDAP server | `infra01` |
+| LDAP address | `192.168.56.11` |
+| Base DN | `dc=homelab,dc=test` |
+| Authentication | StartTLS |
 
 ## Integration
 
-- `sssd` and `sssd-ldap` installed.
-- SSSD configured to use `homelab.test`.
-- NSS and PAM integrated using `authselect`.
-- LDAP CA certificate trusted by the client.
-- Automatic home-directory creation enabled using `oddjobd`.
-
-## User and Group Lookup
-
-LDAP users and groups are resolved through SSSD.
-
-| Account | UID | Primary GID |
-|---|---:|---:|
-| `liam` | `10001` | `10001` |
+- SSSD retrieves user and group information from OpenLDAP.
+- NSS provides LDAP identities to the operating system.
+- PAM integrates LDAP authentication into login processes.
+- The Homelab CA certificate is trusted for LDAP server verification.
+- `oddjobd` creates home directories for users on first login.
 
 ## Verification
 
-- `getent passwd liam` resolves the LDAP account.
-- `id liam` returns the LDAP user and group.
-- `su - liam` successfully authenticates using the LDAP password.
-- Home directory: `/home/liam`.
+Check LDAP user information:
+
+```bash
+getent passwd liam
+```
+
+Check group membership:
+
+```bash
+id liam
+```
+
+Test user login:
+
+```bash
+su - liam
+```
