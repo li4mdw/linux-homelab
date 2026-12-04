@@ -38,13 +38,12 @@ Flask application
 
 The client-facing connection is encrypted with HTTPS. Nginx forwards the request to Gunicorn using HTTP on the isolated host-only network. Gunicorn is restricted by the `server01` firewall to connections from `gateway01`.
 
-Nginx on `server01` remains installed but is disabled. The gateway is the only active reverse proxy in the current application path.
 
 ## Security
 
 - The gateway firewall permits HTTP and HTTPS on its external interface.
 - Port 80 is used only for the HTTPS redirect.
-- The TLS private key is stored on `gateway01` and is not the CA private key.
+- The TLS private key is stored on `gateway01`.
 - The CA private key remains on `infra01`.
 - The backend application port is not exposed to the home LAN; `server01` accepts it only from `192.168.56.10`.
 
