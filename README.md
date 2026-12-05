@@ -8,7 +8,7 @@ The project focuses on network segmentation, gateway routing, firewall policy, c
 
 | VM | Host-only IP | Role |
 |---|---|---|
-| `gateway01` | `192.168.56.10` | Gateway, firewall, NAT, Nginx and TLS termination |
+| `gateway01` | `192.168.56.10` | Bridged gateway, firewall, NAT, Nginx and TLS termination |
 | `infra01` | `192.168.56.11` | DNS, OpenLDAP and private CA |
 | `server01` | `192.168.56.12` | Gunicorn and Flask application |
 | `storage01` | `192.168.56.13` | Dedicated NFS storage for app data + backups |
