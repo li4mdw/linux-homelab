@@ -1,48 +1,75 @@
-# NFS Client Configuration
+
+# NFS Client
 
 ## Overview
 
-`server01` mounts shared storage from `storage01` using NFSv4.
+`server01` automatically mounts two NFSv4 exports from `storage01` at `192.168.56.13` at boot.
 
-The mounted directory provides persistent shared storage for the Flask application.
+| Remote export | Local mount point | Purpose |
+|---|---|---|
+| `/srv/nfs/dev-data` | `/mnt/dev-data` | Flask application data |
+| `/srv/nfs/backups` | `/mnt/backups` | Backup storage |
 
-## Configuration
 
-| Setting | Value |
-|---|---|
-| Client | `server01` |
-| NFS server | `storage01` (`192.168.56.13`) |
-| Export | `/srv/nfs/dev-data` |
-| Mount point | `/mnt/dev-data` |
-| Protocol | NFSv4 |
-| Port | TCP 2049 |
+## Mount Configuration
 
-## Persistent Mount
-
-The following entry in `/etc/fstab` mounts the export automatically:
-
-```text
+```fstab
 192.168.56.13:/srv/nfs/dev-data /mnt/dev-data nfs4 rw,hard,_netdev 0 0
+192.168.56.13:/srv/nfs/backups /mnt/backups nfs4 rw,hard,_netdev 0 0
 ```
 
-`_netdev` ensures the mount is treated as a network filesystem. `hard` retries NFS requests if the server becomes unavailable.
+## Application Data
+
+The Flask application accesses shared data through:
+
+```text
+/mnt/dev-data
+```
+
+## Backup Storage
+
+Backup files are stored under:
+
+```text
+/mnt/backups
+```
+
+The `backup` service account is managed centrally through OpenLDAP.
+
+| Attribute | Value |
+|---|---|
+| Username | `backup` |
+| UID | `2001` |
+| Primary group | `backup` |
+| GID | `2001` |
+| Login shell | `/sbin/nologin` |
+
 
 ## Verification
 
-Check the mount:
+Check active mounts:
 
 ```bash
 findmnt /mnt/dev-data
+findmnt /mnt/backups
 ```
 
-Check available storage:
+Check available capacity:
 
 ```bash
-df -h /mnt/dev-data
+df -hT /mnt/dev-data /mnt/backups
 ```
 
-Test write access:
+Check the backup identity:
 
 ```bash
-touch /mnt/dev-data/test-file
+id backup
+```
+
+Test backup directory access:
+
+```bash
+sudo -u backup touch /mnt/backups/test.txt
+sudo -u backup ls -l /mnt/backups/
+sudo -u backup rm /mnt/backups/test.txt
 ```

@@ -26,6 +26,10 @@ Vagrant.configure("2") do |config|
           bridge: "TP-Link Wireless USB Adapter"
       end
 
+      if name == "storage01"
+        node.vm.disk :disk, size: "100GB", name: "storage01-data"
+      end
+
       node.vm.provider "virtualbox" do |vb|
         vb.memory = name == "server01" ? 3072 : 2048
         vb.cpus = 2

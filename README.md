@@ -11,7 +11,7 @@ The project focuses on network segmentation, gateway routing, firewall policy, c
 | `gateway01` | `192.168.56.10` | Gateway, firewall, NAT, Nginx and TLS termination |
 | `infra01` | `192.168.56.11` | DNS, OpenLDAP and private CA |
 | `server01` | `192.168.56.12` | Gunicorn and Flask application |
-| `storage01` | `192.168.56.13` | NFSv4 shared storage |
+| `storage01` | `192.168.56.13` | Dedicated NFS storage for app data + backups |
 
 ## Technologies
 
@@ -56,4 +56,4 @@ Check VM status:
 vagrant status
 ```
 
-See the `docs/` directory for service configuration and implementation details. Start with [Network Architecture](docs/network/architecture.md) for the network layout, traffic flows and security boundaries.
+See the `docs/` directory for service configurations. Start with [Network Architecture](docs/network/architecture.md) for the network layout and traffic flows.

@@ -1,55 +1,61 @@
+
 # OpenLDAP Server
 
 ## Overview
 
-OpenLDAP runs on `infra01` and provides centralised identity management for the homelab.
+`infra01` hosts OpenLDAP as the central identity service for the homelab.
 
-Linux servers use LDAP to retrieve user and group information rather than maintaining separate accounts on each machine.
-
-## Configuration
-
-| Setting | Value |
-|---|---|
-| Server | `infra01` |
-| IP address | `192.168.56.11` |
-| Protocol | LDAP with StartTLS |
-| Port | `389` |
-| Base DN | `dc=homelab,dc=test` |
-| Admin DN | `cn=admin,dc=homelab,dc=test` |
+- Base DN: `dc=homelab,dc=test`
+- Administrator: `cn=admin,dc=homelab,dc=test`
+- User entries: `ou=users`
+- Group entries: `ou=groups`
+- LDAP endpoint: `ldap://192.168.56.11:389`
 
 ## Directory Structure
 
-| Entry | Value |
-|---|---|
-| User | `liam` |
-| UID | `10001` |
-| GID | `10001` |
-| Group | `homelab-users` |
+```text
+dc=homelab,dc=test
+├── ou=users
+│   ├── uid=liam
+│   └── uid=backup
+└── ou=groups
+    ├── cn=homelab-users
+    └── cn=backup
+```
+
+## Managed Identities
+
+| Account | UID | GID | Purpose |
+|---|---:|---:|---|
+| `liam` | 10001 | 10001 | Human user |
+| `backup` | 2001 | 2001 | Backup service account |
+
+The `backup` account uses `/sbin/nologin` and is intended for non-interactive backup operations.
+
+Application-specific accounts, such as `flaskapp`, remain local to their respective hosts.
 
 ## Security
 
-- StartTLS encrypts LDAP connections.
-- The LDAP server certificate is signed by the private Homelab CA.
-- The firewall permits LDAP connections from the host-only network.
-
-## Service Management
-
-```bash
-sudo systemctl status slapd
-sudo systemctl restart slapd
-```
+- LDAP uses StartTLS for encrypted client connections.
+- The private CA on `infra01` issues the LDAP server certificate.
+- Clients validate the server certificate against the trusted CA.
+- LDAP access is restricted to the host-only network.
+- Password hashes are stored in LDAP rather than plaintext passwords.
 
 ## Verification
 
-Check LDAP directory entries:
+Inspect directory entries:
 
 ```bash
-ldapsearch -x -H ldap://localhost \
-  -b "dc=homelab,dc=test"
+ldapsearch -x -LLL -b "dc=homelab,dc=test"
 ```
 
-Check the LDAP service:
+Test StartTLS:
 
 ```bash
-sudo systemctl status slapd
+openssl s_client \
+  -connect 192.168.56.11:389 \
+  -starttls ldap \
+  -CAfile /etc/openldap/certs/ca.crt \
+  -verify_hostname infra01.homelab.test
 ```
