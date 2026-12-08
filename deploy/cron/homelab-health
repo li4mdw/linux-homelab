@@ -1,0 +1,1 @@
+*/5 * * * * root /opt/homelab-scripts/service-health-check.sh >> /var/log/homelab-health.log 2>&1

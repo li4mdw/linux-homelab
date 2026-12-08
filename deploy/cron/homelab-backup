@@ -1,0 +1,1 @@
+0 2 * * * backup /opt/homelab-scripts/backup-app.sh >> /var/log/homelab-backup.log 2>&1

@@ -1,0 +1,1 @@
+*/15 * * * * root /opt/homelab-scripts/storage-check.sh >> /var/log/homelab-storage.log 2>&1
