@@ -21,7 +21,7 @@ The design separates network access, application, identity and storage services.
 | -------------- | ----------------- | ----------------------------------------------------- |
 | Host-only      | `192.168.56.0/24` | Internal communication and management                 |
 | Home LAN       | `192.168.0.0/24`  | Client access through the gateway's bridged interface |
-| VirtualBox NAT | `10.0.2.0/24`     | Kept for Vagrant compatibility                        |
+| VirtualBox NAT | `10.0.2.0/24`     | Gateway internet access through VirtualBox NAT        |
 
 ## Traffic Flow
 
@@ -59,21 +59,24 @@ Internal VMs use the gateway for internet access:
 ```text
 Internal VM
 192.168.56.x
-      |
-      | Default route: 192.168.56.10
-      v
+     |
+     | Default route: 192.168.56.10
+     v
 gateway01
-      |
-      | IP forwarding + source NAT (masquerade)
-      v
-Home router
-192.168.0.1
-      |
-      v
+     |
+     | IP forwarding + source NAT (masquerade)
+     |
+     | eth0: 10.0.2.15
+     v
+VirtualBox NAT
+10.0.2.2
+     |
+     v
 Internet
-```
 
-The `int-to-ext` firewalld policy permits forwarding from the host-only/internal zone to the external/home-LAN zone. Masquerading translates internal source addresses to the gateway's bridged address. Return traffic is handled by connection tracking.
+The `int-to-ext` firewalld policy permits forwarding from the host-only/internal zone to the external zone. Masquerading translates internal source addresses to the gateway's VirtualBox NAT address. 
+
+The gateway uses its VirtualBox NAT interface for internet access. The bridged interface is retained for home-LAN connectivity, but is not used as the default route because internet access through the bridged adapter was too slow during testing.
 
 The other VMs do not use their VirtualBox NAT adapters as default routes.
 
@@ -97,8 +100,7 @@ The other VMs do not use their VirtualBox NAT adapters as default routes.
 ### Forwarding controls
 
 - IPv4 forwarding is enabled on `gateway01` to support routing between networks.
-- The active `int-to-ext` policy permits forwarding from the internal zone to the external zone.
-- No corresponding external-to-internal forwarding policy is configured.
+- The active `int-to-ext` policy permits forwarding from the internal zone to the external zone, which provides internet access through the gateway's VirtualBox NAT interface.
 
 ## Security Boundaries
 
