@@ -1,38 +1,59 @@
 #!/usr/bin/env bash
 
-echo "Homelab Service Health Check - $(date)"
-echo
+set -euo pipefail
+umask 077
 
-failed=0
+SOURCE="/opt/homelab-app"
+DESTINATION="/mnt/backups"
 
-check_service() {
-    local service=$1
+LATEST="$DESTINATION/homelab-app-latest.tar.gz"
+PREVIOUS="$DESTINATION/homelab-app-previous.tar.gz"
+TEMP="$DESTINATION/homelab-app-new.tar.gz"
 
-    if systemctl is-active --quiet "$service"; then
-        printf "%-20s OK\n" "$service"
-    else
-        printf "%-20s FAILED\n" "$service"
-        logger -p user.err -t homelab-health "Service failed: $service"
-        failed=1
+create_backup() {
+    if [[ ! -d "$SOURCE" ]]; then
+        echo "ERROR: Source directory does not exist."
+        return 1
     fi
+
+    if ! mountpoint -q "$DESTINATION"; then
+        echo "ERROR: Backup destination is not mounted."
+        return 1
+    fi
+
+    echo "Creating backup..."
+
+    if ! tar -czf "$TEMP" \
+        --exclude="venv" \
+        --exclude=".cache" \
+        -C "$(dirname "$SOURCE")" \
+        "$(basename "$SOURCE")"; then
+        echo "ERROR: Backup creation failed."
+        rm -f "$TEMP"
+        return 1
+    fi
+
+    # Rotate existing backups.
+    rm -f "$PREVIOUS"
+
+    if [[ -f "$LATEST" ]]; then
+        mv "$LATEST" "$PREVIOUS"
+    fi
+
+    mv "$TEMP" "$LATEST"
+
+    echo "Backup successful: $LATEST"
 }
 
-services=(
-    "homelab-app"
-    "sssd"
-    "nfs-client.target"
-)
-
-for service in "${services[@]}"; do
-    check_service "$service"
-done
-
+echo "Homelab Application Backup"
 echo
 
-if [[ $failed -eq 0 ]]; then
-    echo "Result: All checks passed."
+if create_backup; then
+    echo
+    echo "Result: Backup completed successfully."
+    exit 0
 else
-    echo "Result: One or more checks failed."
+    echo
+    echo "Result: Backup failed."
+    exit 1
 fi
-
-exit "$failed"
