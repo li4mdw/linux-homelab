@@ -17,6 +17,7 @@ Every node is a K3s server with an embedded etcd member, and every node also run
 | Network interface | `eth1` (host-only) |
 | Ingress controller | Traefik (bundled with K3s) |
 | Storage class | `local-path` (node disk) |
+| Node size | 2 CPUs, 4 GB memory |
 
 | Node | Host-only IP | Role |
 |---|---|---|
@@ -152,11 +153,11 @@ Then open `http://prometheus.localhost:18080` or `http://grafana.localhost:18080
 | `sudo: k3s: command not found` | The `sudo` search path leaves out `/usr/local/bin` | `sudo ln -s /usr/local/bin/k3s /usr/bin/k3s` |
 | `vagrant up` stopped at `infra01` | The `/vagrant` shared folder failed to mount after a kernel update | Disable the unused shared folder in the `Vagrantfile` |
 | Mounts failed on `server01` after a restart | `server01` started before `storage01` | Start `storage01` first |
+| `k3s03` stopped responding shortly after monitoring was added | The `k3s02` and `k3s03` disks were on a slow hard drive. Memory exhaustion on `k3s03` is likely but not proven | Move both nodes to the SSD and raise them from 3 GB to 4 GB of memory |
 
 ## Current Limitations
 
-- The `Vagrantfile` in this repository does not include the K3s nodes or the `Vagrantfile` fixes above yet. Node memory and disk placement are still being settled.
-- `k3s03` stopped responding on 27 December 2026, shortly after monitoring was added. The cause is not confirmed. Memory pressure and slow disk are the main suspects: `k3s02` and `k3s03` have 3 GB of memory each and their disks are on a hard drive.
+- All three nodes share one SSD and one physical host.
 - Prometheus reported `TargetDown` after installation. The likely cause is `node-exporter` on `9100/tcp`, which is not in the firewall rules above.
 - The PostgreSQL database and its backup to `storage01` are defined in `argo-practice` but not running yet. The NFS exports still allow only `server01`.
 - The cluster serves HTTP on the host-only network. It is not published through `gateway01`.

@@ -96,6 +96,6 @@ Check VM status:
 vagrant status
 ```
 
-The `Vagrantfile` currently covers the four core VMs. The K3s nodes will be added once their memory and disk settings are final.
+The `Vagrantfile` creates all seven VMs. K3s is installed separately, as described in [K3s Cluster](docs/kubernetes/k3s.md#installation).
 
 See the `docs/` directory for service configurations. Start with [Network Architecture](docs/network/architecture.md) for the network layout and traffic flows, then [K3s Cluster](docs/kubernetes/k3s.md) for the Kubernetes platform.
