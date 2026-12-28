@@ -23,6 +23,8 @@ VMs and services can be accessed using hostnames rather than IP addresses.
 | `storage01.homelab.test` | `192.168.56.13` |
 | `app.homelab.test` | `192.168.0.128` |
 
+`gateway01` and the K3s nodes have no DNS records and are reached by IP address.
+
 ## Verification
 
 ```bash
