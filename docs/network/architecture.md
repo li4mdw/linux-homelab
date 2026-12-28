@@ -2,9 +2,9 @@
 
 ## Overview
 
-The homelab is a four-VM Linux environment built around a dedicated gateway. The gateway separates the home LAN from the internal host-only network, controls traffic between the two and provides the entry point for hosted applications.
+The homelab is a seven-VM Linux environment built around a dedicated gateway. Four VMs provide the core services and three form a K3s cluster. The gateway separates the home LAN from the internal host-only network, controls traffic between the two and provides the entry point for hosted applications.
 
-The design separates network access, application, identity and storage services. Internal services are not exposed directly to the home LAN. Requests to the web application enter through Nginx on `gateway01`, while outbound traffic from internal VMs is routed and NATed through the same gateway.
+The design separates network access, application, identity and storage services. Internal services are not exposed directly to the home LAN. Requests to the web application enter through Nginx on `gateway01`, while outbound traffic from `infra01`, `server01` and `storage01` is routed and NATed through the same gateway.
 
 ## Infrastructure
 
@@ -14,6 +14,9 @@ The design separates network access, application, identity and storage services.
 | `infra01`   | `192.168.56.11` | DNS, OpenLDAP and private certificate authority   |
 | `server01`  | `192.168.56.12` | Flask application served by Gunicorn              |
 | `storage01` | `192.168.56.13` | NFSv4 shared storage                              |
+| `k3s01`     | `192.168.56.14` | K3s server and embedded etcd member               |
+| `k3s02`     | `192.168.56.15` | K3s server and embedded etcd member               |
+| `k3s03`     | `192.168.56.16` | K3s server and embedded etcd member               |
 
 ### Network interfaces
 
@@ -73,18 +76,41 @@ VirtualBox NAT
      |
      v
 Internet
+```
 
-The `int-to-ext` firewalld policy permits forwarding from the host-only/internal zone to the external zone. Masquerading translates internal source addresses to the gateway's VirtualBox NAT address. 
+The `int-to-ext` firewalld policy permits forwarding from the host-only/internal zone to the external zone. Masquerading translates internal source addresses to the gateway's VirtualBox NAT address.
 
 The gateway uses its VirtualBox NAT interface for internet access. The bridged interface is retained for home-LAN connectivity, but is not used as the default route because internet access through the bridged adapter was too slow during testing.
 
-The other VMs do not use their VirtualBox NAT adapters as default routes.
+`infra01`, `server01` and `storage01` do not use their VirtualBox NAT adapters as default routes. The K3s node setup does not add a route through the gateway.
 
 ### Internal service traffic
 
 - DNS queries go to `infra01` at `192.168.56.11`.
 - LDAP clients connect to OpenLDAP on `infra01` using StartTLS.
 - `server01` mounts the NFSv4 export from `storage01` over TCP 2049.
+- K3s nodes exchange API, etcd, kubelet and Flannel VXLAN traffic over the host-only network.
+
+### Kubernetes application access
+
+Traefik handles HTTP requests to applications on the K3s cluster:
+
+```text
+Host-only client
+      |
+      | HTTP :80, Host: flask.lab.test
+      v
+K3s node (Traefik)
+      |
+      | Ingress rule
+      v
+Service
+      |
+      v
+Flask Pods
+```
+
+This path is separate from `app.homelab.test`, which still reaches the application on `server01` through Nginx. The cluster is not published through `gateway01`.
 
 ## Security Design
 
@@ -96,6 +122,7 @@ The other VMs do not use their VirtualBox NAT adapters as default routes.
 - The `server01` firewall permits Gunicorn TCP 5000 only from `gateway01` (`192.168.56.10`).
 - LDAP and DNS firewall access is restricted to the host-only subnet.
 - NFS access is restricted to `server01`, with `root_squash` enabled on the export.
+- K3s nodes run firewalld with the cluster ports listed in [K3s Cluster](../kubernetes/k3s.md#firewall).
 
 ### Forwarding controls
 
@@ -117,3 +144,4 @@ The host-only network provides internal service communication and management acc
 - [OpenLDAP Server](../ldap/server.md)
 - [NFS Server](../nfs/server.md)
 - [Flask Application](../application/flask.md)
+- [K3s Cluster](../kubernetes/k3s.md)

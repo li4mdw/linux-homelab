@@ -18,6 +18,7 @@ VMs and services can be accessed using hostnames rather than IP addresses.
 
 | Hostname | IP Address |
 |---|---|
+| `gateway01.homelab.test` | `192.168.56.10` |
 | `infra01.homelab.test` | `192.168.56.11` |
 | `server01.homelab.test` | `192.168.56.12` |
 | `storage01.homelab.test` | `192.168.56.13` |
