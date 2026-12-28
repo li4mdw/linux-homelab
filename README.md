@@ -43,7 +43,7 @@ The application code, pipeline and Kubernetes manifests are in [`argo-practice`]
 | Same image with three replicas and a readiness probe | Rollout stopped and the existing Pods kept serving |
 | Bug in an untested endpoint | Reached the cluster. The pipeline now tests every endpoint |
 
-See [K3s Cluster](docs/kubernetes/k3s.md) for the build, design decisions, problems solved and current limitations.
+See [K3s Cluster](docs/kubernetes/k3s.md) for the platform, release flow and lessons learned.
 
 ## Technologies
 
@@ -96,6 +96,6 @@ Check VM status:
 vagrant status
 ```
 
-The `Vagrantfile` creates all seven VMs. K3s is installed separately, as described in [K3s Cluster](docs/kubernetes/k3s.md#installation).
+The `Vagrantfile` creates all seven VMs. K3s is installed separately on the three cluster nodes.
 
 See the `docs/` directory for service configurations. Start with [Network Architecture](docs/network/architecture.md) for the network layout and traffic flows, then [K3s Cluster](docs/kubernetes/k3s.md) for the Kubernetes platform.

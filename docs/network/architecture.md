@@ -122,7 +122,7 @@ This path is separate from `app.homelab.test`, which still reaches the applicati
 - The `server01` firewall permits Gunicorn TCP 5000 only from `gateway01` (`192.168.56.10`).
 - LDAP and DNS firewall access is restricted to the host-only subnet.
 - NFS access is restricted to `server01`, with `root_squash` enabled on the export.
-- K3s nodes run firewalld with the cluster ports listed in [K3s Cluster](../kubernetes/k3s.md#firewall).
+- K3s nodes run firewalld with the K3s ports opened and the pod and service networks trusted.
 
 ### Forwarding controls
 
